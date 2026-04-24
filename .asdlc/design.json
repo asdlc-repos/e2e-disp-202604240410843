@@ -1,0 +1,25 @@
+{
+  "overview": "A minimal single-service architecture consisting of one backend API component that exposes a hello world endpoint. The service is a stateless HTTP API built with Go, deployed as a Kubernetes service. No inter-service communication or frontend is required.",
+  "requirements": [
+    "The API must expose a GET /hello endpoint that returns a JSON response",
+    "The JSON response must contain a greeting message field",
+    "The API must include a GET /health endpoint for health checks",
+    "The service must listen on port 9090",
+    "The API must return appropriate HTTP status codes (200 for success)",
+    "Response content-type must be application/json"
+  ],
+  "components": [
+    {
+      "name": "hello-api",
+      "componentType": "service",
+      "language": "Go",
+      "dependsOn": [],
+      "entrypoint": "deployment/service",
+      "buildpack": "docker",
+      "appPath": "/hello-api",
+      "openAPISpec": "openapi: 3.0.3\ninfo:\n  title: Hello API\n  description: A minimal HTTP API that returns a hello world message\n  version: 1.0.0\nservers:\n  - url: http://localhost:9090\n    description: Local development server\npaths:\n  /hello:\n    get:\n      summary: Returns a hello world greeting\n      description: Returns a JSON response containing a greeting message\n      operationId: getHello\n      responses:\n        '200':\n          description: Successful response with greeting message\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  message:\n                    type: string\n                    example: Hello, World!\n                required:\n                  - message\n  /health:\n    get:\n      summary: Health check endpoint\n      description: Returns the health status of the service\n      operationId: healthCheck\n      responses:\n        '200':\n          description: Service is healthy\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  status:\n                    type: string\n                    example: ok\n                required:\n                  - status",
+      "componentAgentInstructions": "Implement a minimal HTTP API server in Go using the standard net/http package. The service must listen on port 9090. Implement two endpoints: (1) GET /hello - returns HTTP 200 with JSON body {\"message\":\"Hello, World!\"}. Set Content-Type header to application/json. (2) GET /health - returns HTTP 200 with JSON body {\"status\":\"ok\"}. Set Content-Type header to application/json. Use json.NewEncoder or json.Marshal for JSON serialization. Handle routing using http.HandleFunc or http.ServeMux. Implement proper error handling and logging for all requests. The main function should start the HTTP server with http.ListenAndServe on :9090. Create a Dockerfile with a multi-stage build: use golang:1.21-alpine as builder, copy go.mod and go.sum if present, download dependencies with go mod download, copy source code, build with CGO_ENABLED=0 GOOS=linux, then use alpine:latest as runtime, copy the binary from builder, expose port 9090, and set the binary as entrypoint. If no go.mod exists, create one with module name matching the component. Ensure graceful error responses for any edge cases. Log all incoming requests with method, path, and remote address. The service should be stateless with no external dependencies."
+    }
+  ],
+  "sourceSpec": "spec-v1"
+}
